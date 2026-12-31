@@ -1,13 +1,13 @@
 const checkButton = document.getElementById("check-button");
 const statusMessage = document.getElementById("status");
 const resultsContainer = document.getElementById("results");
-const checkedRules = ["image-alt", "button-name", "link-name"];
+const checkedRules = ["image-alt", "button-name", "link-name", "label", "select-name"];
 const ruleGuidance = {
   "image-alt": {
     title: "ছবির বিকল্প বর্ণনা নেই",
     problem: "ছবিটি কী দেখায়, তা লেখায় বলা হয়নি।",
     affects: "স্ক্রিন রিডার ব্যবহার করেন এমন অন্ধ বা কম দৃষ্টিশক্তির মানুষ ছবির তথ্য জানতে পারেন না।",
-    fix: "ছবির অর্থ বোঝায় এমন alt লেখা দিন। সাজসজ্জার ছবি হলে alt ফাঁকা রাখুন।",
+    fix: 'ছবির অর্থ বোঝায় এমন alt লেখা দিন। সাজসজ্জার ছবি হলে alt="" ব্যবহার করুন।',
     example: '<img src="photo.jpg" alt="সবুজ মাঠে শিশুদের খেলা">'
   },
   "button-name": {
@@ -23,6 +23,27 @@ const ruleGuidance = {
     affects: "স্ক্রিন রিডার ব্যবহারকারী এবং কীবোর্ড দিয়ে লিংক খোঁজেন এমন মানুষ লিংকের গন্তব্য বুঝতে পারেন না।",
     fix: "লিংকের ভেতরে গন্তব্য বোঝায় এমন লেখা দিন।",
     example: '<a href="/contact">যোগাযোগ করুন</a>'
+  },
+  "label": {
+    title: "ইনপুটের জন্য লেবেল নেই",
+    problem: "ইনপুট ফিল্ডটি কোন তথ্য চায়, তা পাঠযোগ্য নামে বলা হয়নি।",
+    affects: "স্ক্রিন রিডার ব্যবহারকারী এবং ভুল লিখুন এমন মানুষ কোন ফিল্ডটি পূরণ করবেন তা বুঝতে পারেন না।",
+    fix: "ইনপুটের id এবং একটি সঙ্গতপন্থী label-এর for একই মানে দিন।",
+    example: '<label for="email">ইমেইল ঠিকানা</label>\n<input id="email" type="email">'
+  },
+  "select-name": {
+    title: "সিলেক্ট ফিল্ডের নাম নেই",
+    problem: "ড্রপডাউনটি কোন তথ্য চায়, তা বোঝার মতো কোনো নাম নেই।",
+    affects: "স্ক্রিন রিডার ব্যবহারকারী এবং কীবোর্ড দিয়ে ফর্ম চালান এমন মানুষ ফিল্ডের উদ্দেশ্য বুঝতে পারেন না।",
+    fix: "select-এর id ব্যবহার করে একটি label দিন অথবা সঠিক aria-label/aria-labelledby ব্যবহার করুন।",
+    example: '<label for="district">জেলা</label>\n<select id="district">...</select>'
+  },
+  "placeholder-name": {
+    title: "ফর্ম ফিল্ডটি কেবল placeholder-এর উপর নির্ভরশীল",
+    problem: "এই ইনপুট বা textarea-এর স্থায়ী লেবেল নেই; কেবল placeholder লেখা ব্যবহার করা হচ্ছে।",
+    affects: "টাইপ করা শুরু করলে placeholder মুছে যেতে পারে। স্ক্রিন রিডার ব্যবহারকারীরাও ফিল্ডটি কী জন্য তা সবসময় বুঝতে পারে না।",
+    fix: "শুধু placeholder-এর বদলে দৃশ্যমান label দিন; placeholder ব্যবহার করতে চাইলে এটিকে অতিরিক্ত সহায়তা হিসেবে রাখুন।",
+    example: '<label for="name">নাম</label>\n<input id="name" type="text" placeholder="যেমন: রফিক">'
   }
 };
 const impactLabels = {
@@ -32,6 +53,10 @@ const impactLabels = {
   critical: "অতি গুরুতর",
   unspecified: "নির্ধারিত হয়নি"
 };
+
+function toBanglaDigits(value) {
+  return String(value).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
+}
 
 checkButton.addEventListener("click", checkCurrentPage);
 
@@ -58,7 +83,7 @@ async function checkCurrentPage() {
           runOnly: { type: "rule", values: ruleIds }
         });
 
-        return report.violations.map((violation) => ({
+        const violations = report.violations.map((violation) => ({
           id: violation.id,
           impact: violation.impact || "unspecified",
           nodes: violation.nodes.map((node) => ({
@@ -66,6 +91,37 @@ async function checkCurrentPage() {
             html: node.html
           }))
         }));
+
+        const placeholderNodes = Array.from(document.querySelectorAll("input[placeholder], textarea[placeholder]"))
+          .filter((field) => {
+            if (field.matches("input") && ["hidden", "button", "submit", "reset", "image"].includes(field.type)) {
+              return false;
+            }
+
+            const hasExplicitLabel = field.id
+              ? Array.from(document.querySelectorAll("label")).some((label) => label.htmlFor === field.id)
+              : false;
+            const hasWrappingLabel = Boolean(field.closest("label"));
+            const hasAriaLabel = field.hasAttribute("aria-label") && field.getAttribute("aria-label").trim();
+            const hasAriaLabelledby = field.hasAttribute("aria-labelledby") && field.getAttribute("aria-labelledby").trim();
+            const hasTitle = field.hasAttribute("title") && field.getAttribute("title").trim();
+
+            return !hasExplicitLabel && !hasWrappingLabel && !hasAriaLabel && !hasAriaLabelledby && !hasTitle;
+          })
+          .map((field) => ({
+            target: [field.tagName.toLowerCase() + (field.id ? "#" + field.id : "")],
+            html: field.outerHTML
+          }));
+
+        if (placeholderNodes.length > 0) {
+          violations.push({
+            id: "placeholder-name",
+            impact: "moderate",
+            nodes: placeholderNodes
+          });
+        }
+
+        return violations;
       },
       args: [checkedRules]
     });
@@ -90,7 +146,7 @@ function displayResults(violations) {
   }
 
   const issueCount = violations.reduce((total, violation) => total + violation.nodes.length, 0);
-  statusMessage.textContent = `${issueCount}টি সমস্যা পাওয়া গেছে।`;
+  statusMessage.textContent = `${toBanglaDigits(issueCount)}টি সমস্যা পাওয়া গেছে।`;
 
   for (const violation of violations) {
     const guidance = ruleGuidance[violation.id];
@@ -102,7 +158,7 @@ function displayResults(violations) {
     card.className = "violation";
 
     const heading = document.createElement("h2");
-    heading.textContent = `${guidance.title} (${violation.nodes.length}টি)`;
+    heading.textContent = `${guidance.title} (${toBanglaDigits(violation.nodes.length)}টি)`;
     card.appendChild(heading);
 
     const guidanceList = document.createElement("dl");
