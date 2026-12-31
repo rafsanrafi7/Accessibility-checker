@@ -89,6 +89,18 @@ function toBanglaDigits(value) {
   return String(value).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
 }
 
+function formatContrastRatio(value) {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  const ratio = String(value)
+    .trim()
+    .replace(/(?:\s*:\s*[1১])+\s*$/, "")
+    .trim();
+  return `${toBanglaDigits(ratio)}:১`;
+}
+
 checkButton.addEventListener("click", checkCurrentPage);
 downloadReportButton.addEventListener("click", downloadReport);
 checklistForm.addEventListener("change", saveChecklistAnswer);
@@ -421,16 +433,12 @@ function displayResults(result) {
         addDetail(
           contrastDetails,
           "বর্তমান কনট্রাস্ট অনুপাত",
-          node.contrast.contrastRatio
-            ? `${toBanglaDigits(node.contrast.contrastRatio)}:১`
-            : "নির্ধারণ করা যায়নি"
+          formatContrastRatio(node.contrast.contrastRatio) || "নির্ধারণ করা যায়নি"
         );
         addDetail(
           contrastDetails,
           "প্রয়োজনীয় অনুপাত",
-          node.contrast.expectedContrastRatio
-            ? `${toBanglaDigits(node.contrast.expectedContrastRatio)}:১`
-            : "নির্ধারণ করা যায়নি"
+          formatContrastRatio(node.contrast.expectedContrastRatio) || "নির্ধারণ করা যায়নি"
         );
         item.append(selector, contrastDetails, html);
       } else {
@@ -575,8 +583,8 @@ function buildReportHtml(scan, answers) {
         ? `<dl>
             ${reportDetail("লেখার রং", node.contrast.fgColor || "নির্ধারণ করা যায়নি")}
             ${reportDetail("পটভূমির রং", node.contrast.bgColor || "নির্ধারণ করা যায়নি")}
-            ${reportDetail("বর্তমান কনট্রাস্ট অনুপাত", node.contrast.contrastRatio ? `${toBanglaDigits(node.contrast.contrastRatio)}:১` : "নির্ধারণ করা যায়নি")}
-            ${reportDetail("প্রয়োজনীয় অনুপাত", node.contrast.expectedContrastRatio ? `${toBanglaDigits(node.contrast.expectedContrastRatio)}:১` : "নির্ধারণ করা যায়নি")}
+            ${reportDetail("বর্তমান কনট্রাস্ট অনুপাত", formatContrastRatio(node.contrast.contrastRatio) || "নির্ধারণ করা যায়নি")}
+            ${reportDetail("প্রয়োজনীয় অনুপাত", formatContrastRatio(node.contrast.expectedContrastRatio) || "নির্ধারণ করা যায়নি")}
           </dl>`
         : "";
       return `<li>
