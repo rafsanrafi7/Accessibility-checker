@@ -1,0 +1,57 @@
+# Bangla Accessibility Checker
+
+Bangla Accessibility Checker is a Chrome extension that checks the active web page for three common accessibility issues:
+
+- Images without alternative text
+- Buttons without accessible names
+- Links without accessible names
+
+The popup is written in Bengali and displays the affected HTML, issue impact, why the issue matters, and a basic fix example.
+
+## Features
+
+- Uses [axe-core](https://github.com/dequelabs/axe-core) to run accessibility checks
+- Reports image, button, and link name violations
+- Shows the CSS selector and affected HTML for each issue
+- Provides Bengali explanations and fix guidance
+- Runs entirely in the browser and does not send page content to a server
+
+## Install as an unpacked extension
+
+1. Open Google Chrome and visit `chrome://extensions/`.
+2. Turn on **Developer mode**.
+3. Select **Load unpacked**.
+4. Choose this project folder.
+5. Pin **Bangla Accessibility Checker** from the Chrome toolbar if you want quick access.
+
+## Usage
+
+1. Open a web page you want to check.
+2. Click the extension icon.
+3. Select **পাতা পরীক্ষা করুন**.
+4. Review the issue count and the listed HTML examples.
+
+## Test page
+
+Open `test.html` in Chrome and run the checker to see a sample result. The page intentionally includes:
+
+- An image without `alt` text
+- A button without an accessible name
+- A link without accessible text
+
+## Permissions
+
+- `activeTab`: allows the extension to work with the current tab after you open the popup and click the check button.
+- `scripting`: allows the extension to run axe-core and the selected rules on the active page.
+
+The extension may be unable to inspect Chrome-internal pages, restricted browser pages, or other pages where scripting is blocked.
+
+## Project structure
+
+- `manifest.json` - Chrome extension configuration
+- `popup.html` - popup markup
+- `popup.css` - popup styling
+- `popup.js` - axe-core execution and Bengali result rendering
+- `axe.min.js` - bundled axe-core library
+- `test.html` - local sample page for testing
+- `LICENSE-axe-core.txt` - axe-core license
