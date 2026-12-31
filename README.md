@@ -1,77 +1,71 @@
 # Bangla Accessibility Checker
 
-Bangla Accessibility Checker is a Chrome extension that checks the active web page for common accessibility issues:
+## The problem
 
-- Images without alternative text
-- Buttons without accessible names
-- Links without accessible names
-- Form inputs and select fields without accessible names
-- Low text-background colour contrast
+Web pages can be difficult to use when images have no text alternative, controls have no accessible name, or text is hard to read against its background. This extension checks for a limited set of these issues and explains the results in Bengali.
 
-The popup is written in Bengali and displays the affected HTML, issue impact, why the issue matters, and a basic fix example.
+## Who it helps
+
+The extension is for website developers, content editors, and reviewers. Its findings can help identify barriers for people who use screen readers or keyboards, and for people who need clear text contrast.
 
 ## Features
 
-- Uses [axe-core](https://github.com/dequelabs/axe-core) to run accessibility checks
-- Reports image, button, link, form input, select field, and colour contrast violations
-- Reports text colour, background colour, current contrast ratio, and required ratio
-- Shows when axe-core needs manual contrast review
-- Groups incomplete contrast checks by axe-core reason key with Bengali instructions; unfamiliar keys are shown by name
-- Includes a keyboard accessibility checklist with per-page saved answers
-- Shows a severity-weighted automated score and a separate checklist summary
-- Shows a separate manual checklist score and downloads a standalone Bangla HTML report
-- Adds a report summary table with problem type, count, and seriousness
-- Shows the CSS selector and affected HTML for each issue
-- Provides Bengali explanations and fix guidance
-- Runs entirely in the browser and does not send page content to a server
+- Runs bundled axe-core checks for image alternatives, button and link names, input and select labels, and text contrast.
+- Adds a warning for inputs and textareas that rely on a placeholder without another label.
+- Shows Bengali explanations, affected HTML, and suggested fixes. Contrast findings include text colour, background colour, current ratio, and required ratio.
+- Groups contrast results that need manual review by axe-core reason key, with Bengali checking instructions. Unknown keys are shown by name.
+- Includes a six-question keyboard checklist. Answers are saved per page URL in browser storage and can be submitted or reset.
+- Shows an automated score and a separate manual checklist score.
+- After a scan, downloads a standalone HTML report with findings, scores, manual review items, and checklist results.
 
-## Install as an unpacked extension
+## Install in Chrome
 
-1. Open Google Chrome and visit `chrome://extensions/`.
+1. Open `chrome://extensions/`.
 2. Turn on **Developer mode**.
 3. Select **Load unpacked**.
 4. Choose this project folder.
-5. Pin **Bangla Accessibility Checker** from the Chrome toolbar if you want quick access.
+5. Pin the extension from the Chrome toolbar if you want quick access.
 
-## Usage
+## Use the extension
 
-1. Open a web page you want to check.
-2. Click the extension icon.
-3. Select **পাতা পরীক্ষা করুন**.
-4. Review the issue count and the listed HTML examples.
-5. Use the keyboard checklist to test the page manually; answers are saved separately for each page URL. Select **জমা দিন** to view a Bangla summary and any failed questions; changing an answer hides the old summary.
-6. Read the automated score formula and the manual checklist score separately; the scores are indicators and do not prove a page is accessible.
-7. After a scan, select **রিপোর্ট ডাউনলোড করুন** to save a standalone HTML report with the automated and manual results.
+1. Open the page you want to review.
+2. Select the extension icon, then select **পাতা পরীক্ষা করুন**.
+3. Review the findings and any contrast items marked for manual review.
+4. Use the keyboard checklist to test the page. Select **জমা দিন** to see its summary; answers are saved for that page, and **উত্তর মুছুন** clears them.
+5. After the scan, select **রিপোর্ট ডাউনলোড করুন** to save the report.
 
-The automated score is the weighted share of passing elements: `100 × passed weight / (passed weight + failed weight)`. Weights are critical 4, serious 3, moderate 2, and minor 1; unspecified impact uses weight 1. Placeholder-only warnings count as failures. Incomplete results are excluded and shown separately for manual review. If no elements were checked, no score is shown. The score is only a rough indicator, not an accessibility certification.
+The extension cannot run on some restricted pages, such as Chrome internal pages.
 
-## Test page
+## How the scores work
 
-Open `test.html` in Chrome and run the checker to see a sample result. The page intentionally includes:
+### Automated score
 
-- An image without `alt` text
-- A button without an accessible name
-- A link without accessible text
-- An unlabeled text input
-- A text input that relies only on a placeholder
-- An unlabeled select field
-- Low-contrast text
+The automated score is:
 
-The checker also separately warns when an input or textarea relies only on `placeholder` text and has no visible or ARIA form label.
+`100 × weighted passing elements / (weighted passing elements + weighted failing elements)`
 
-## Permissions
+The weights are critical = 4, serious = 3, moderate = 2, and minor = 1. An unspecified impact uses weight 1. Placeholder-only warnings count as failures. Incomplete axe-core results are excluded and listed for manual review. If no elements were checked, no score is shown.
 
-- `activeTab`: allows the extension to work with the current tab after you open the popup and click the check button.
-- `scripting`: allows the extension to run axe-core and the selected rules on the active page.
+### Manual checklist score
 
-The extension may be unable to inspect Chrome-internal pages, restricted browser pages, or other pages where scripting is blocked.
+The manual score is:
 
-## Project structure
+`100 × Pass / (Pass + Fail)`
 
-- `manifest.json` - Chrome extension configuration
-- `popup.html` - popup markup
-- `popup.css` - popup styling
-- `popup.js` - axe-core execution and Bengali result rendering
-- `axe.min.js` - bundled axe-core library
-- `test.html` - local sample page for testing
-- `LICENSE-axe-core.txt` - axe-core license
+“Not applicable” and unanswered checklist items are excluded. If there are no Pass or Fail answers, no score is shown.
+
+## Limitations
+
+- The extension checks selected rules only; it does not find every accessibility problem.
+- Some contrast results cannot be decided automatically and need a person to check them.
+- The keyboard checklist is a manual self-check, not an automated keyboard test.
+- A high score does not mean a page is accessible.
+- Scans may be unavailable on pages where Chrome blocks extension scripts.
+
+## Privacy
+
+Scans run in the browser with the bundled axe-core file. The extension does not send scan results to a server. Checklist answers are stored in browser storage, separately for each page URL. The report is generated and downloaded locally.
+
+## Credit
+
+This extension includes [axe-core](https://github.com/dequelabs/axe-core), maintained by Deque. axe-core is licensed under the [Mozilla Public License 2.0 (MPL 2.0)](https://www.mozilla.org/en-US/MPL/2.0/). See [`LICENSE-axe-core.txt`](./LICENSE-axe-core.txt).
