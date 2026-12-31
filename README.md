@@ -25,6 +25,7 @@ The extension is for website developers, content editors, and reviewers. Its fin
 3. Select **Load unpacked**.
 4. Choose this project folder.
 5. Pin the extension from the Chrome toolbar if you want quick access.
+6. To test the local `test.html` file, open the extension's **Details** and turn on **Allow access to file URLs**.
 
 ## Use the extension
 
