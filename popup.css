@@ -1,0 +1,114 @@
+body {
+  box-sizing: border-box;
+  width: 400px;
+  max-height: 600px;
+  margin: 0;
+  padding: 16px;
+  color: #17212b;
+  background: #fff;
+  font: 14px/1.6 "Nirmala UI", "Noto Sans Bengali", Vrinda, sans-serif;
+  overflow-y: auto;
+}
+
+* {
+  box-sizing: inherit;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+p {
+  margin: 8px 0;
+}
+
+button {
+  padding: 8px 12px;
+  border: 2px solid #075985;
+  border-radius: 4px;
+  color: #fff;
+  background: #075985;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+#status {
+  min-height: 1.5em;
+}
+
+.violation {
+  margin-top: 12px;
+  padding: 10px;
+  border-left: 4px solid #b42318;
+  background: #fff5f4;
+}
+
+.violation h2,
+.violation h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.violation h3 {
+  margin-top: 10px;
+}
+
+.violation ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.violation dl {
+  margin: 8px 0;
+}
+
+.violation dt {
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+.violation dd {
+  margin-left: 0;
+}
+
+.violation li + li {
+  margin-top: 6px;
+}
+
+.target,
+.affected-html,
+.violation code {
+  overflow-wrap: anywhere;
+}
+
+.target {
+  font-family: Consolas, monospace;
+}
+
+.affected-html {
+  margin: 4px 0 0;
+  padding: 8px;
+  border: 1px solid #d0d5dd;
+  border-radius: 4px;
+  background: #fff;
+  white-space: pre-wrap;
+  font: 12px/1.5 Consolas, monospace;
+}
+
+.violation code {
+  display: block;
+  padding: 8px;
+  background: #f2f4f7;
+  font: 12px/1.5 Consolas, monospace;
+}

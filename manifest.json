@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Bangla Accessibility Checker",
+  "version": "1.0.0",
+  "description": "Check a page for common accessibility problems.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
