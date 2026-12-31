@@ -85,21 +85,61 @@ const impactWeights = {
   unspecified: 1
 };
 const manualReviewGuidance = {
-  backgroundImage: {
-    title: "পটভূমির ছবি",
-    instruction: "ছবির ওপর লেখার প্রতিটি অংশে লেখার ও পটভূমির রং মেপে প্রয়োজনীয় কনট্রাস্ট মিলিয়ে দেখুন।"
-  },
-  overlap: {
-    title: "অন্য উপাদানের আড়ালে থাকা লেখা",
-    instruction: "লেখার ওপর থাকা উপাদানসহ দৃশ্যমান অবস্থায় কনট্রাস্ট মাপুন। লেখাটি ঢাকা পড়লে বিন্যাসও ঠিক করুন।"
-  },
-  gradient: {
+  bgGradient: {
     title: "গ্রেডিয়েন্ট পটভূমি",
     instruction: "গ্রেডিয়েন্টের সবচেয়ে কম কনট্রাস্ট থাকা অংশে লেখার রং মেপে প্রয়োজনীয় অনুপাত মিলিয়ে দেখুন।"
   },
-  transparency: {
-    title: "স্বচ্ছ বা মিশ্রিত রং",
-    instruction: "পেছনের দৃশ্যসহ লেখার প্রকৃত রং যাচাই করে কনট্রাস্ট মাপুন।"
+  bgImage: {
+    title: "পটভূমির ছবি",
+    instruction: "ছবির ওপর লেখার প্রতিটি অংশে লেখার ও পটভূমির রং মেপে প্রয়োজনীয় কনট্রাস্ট মিলিয়ে দেখুন।"
+  },
+  imgNode: {
+    title: "উপাদানের ভেতরে ছবি",
+    instruction: "ছবির ওপর বা পাশে থাকা লেখার দৃশ্যমান রং ও পটভূমির কনট্রাস্ট মেপে দেখুন।"
+  },
+  bgOverlap: {
+    title: "অন্য উপাদানের আড়ালে থাকা লেখা",
+    instruction: "লেখার ওপর থাকা উপাদানসহ দৃশ্যমান অবস্থায় কনট্রাস্ট মাপুন। লেখাটি ঢাকা পড়লে বিন্যাসও ঠিক করুন।"
+  },
+  complexTextShadows: {
+    title: "লেখার জটিল ছায়া",
+    instruction: "ছায়াসহ লেখাটি দেখে লেখার রং ও পটভূমির কনট্রাস্ট মেপে দেখুন।"
+  },
+  fgAlpha: {
+    title: "লেখার স্বচ্ছ রং",
+    instruction: "পটভূমির সঙ্গে মিশে যাওয়ার পর লেখার যে রং দেখা যায়, সেটির কনট্রাস্ট মেপে দেখুন।"
+  },
+  elmPartiallyObscured: {
+    title: "অন্য উপাদানে আংশিক ঢাকা",
+    instruction: "ঢাকা পড়া অংশসহ লেখাটি দেখে দৃশ্যমান রং ও পটভূমির কনট্রাস্ট মেপে দেখুন।"
+  },
+  elmPartiallyObscuring: {
+    title: "অন্য উপাদানের ওপর পড়া লেখা",
+    instruction: "উপাদানটি অন্য কিছুর ওপর পড়েছে কি না দেখুন; ঢেকে গেলে বিন্যাস ঠিক করে কনট্রাস্ট মাপুন।"
+  },
+  outsideViewport: {
+    title: "পর্দার বাইরে থাকা উপাদান",
+    instruction: "পাতায় স্ক্রল করে উপাদানটি দৃশ্যমান করুন, তারপর লেখার ও পটভূমির কনট্রাস্ট মেপে দেখুন।"
+  },
+  equalRatio: {
+    title: "লেখা ও পটভূমির রং মিলে গেছে",
+    instruction: "লেখা ও পটভূমির রং আলাদা করে এমন রং বেছে নিন, তারপর কনট্রাস্ট মেপে দেখুন।"
+  },
+  shortTextContent: {
+    title: "লেখা খুব সংক্ষিপ্ত",
+    instruction: "লেখাটি সত্যিই পাঠ্য কি না দেখুন; পাঠ্য হলে তার রং ও পটভূমির কনট্রাস্ট মেপে দেখুন।"
+  },
+  nonBmp: {
+    title: "শুধু বিশেষ চিহ্ন বা ইমোজি",
+    instruction: "চিহ্নটি অর্থবহ কি না দেখুন; লেখা থাকলে সেটির রং ও পটভূমির কনট্রাস্ট মেপে দেখুন।"
+  },
+  pseudoContent: {
+    title: "CSS দিয়ে যোগ করা লেখা",
+    instruction: "CSS-এর ::before বা ::after দিয়ে যোগ করা অংশসহ লেখাটি দেখে কনট্রাস্ট মেপে দেখুন।"
+  },
+  default: {
+    title: "সাধারণ কারণ",
+    instruction: "পাতায় উপাদানটি দেখে লেখার ও পটভূমির রং কনট্রাস্ট মাপার টুলে পরীক্ষা করুন।"
   },
   unknown: {
     title: "কারণ নির্ধারণ করা যায়নি",
@@ -123,30 +163,23 @@ function formatContrastRatio(value) {
   return `${toBanglaDigits(ratio)}:১`;
 }
 
-function getManualReviewReason(reasonText) {
-  const reason = String(reasonText || "").toLowerCase();
-  if (/background[\s-]*image|image[^.]*background/.test(reason)) {
-    return "backgroundImage";
-  }
-  if (/overlap|obscur|covered by another/.test(reason)) {
-    return "overlap";
-  }
-  if (/gradient/.test(reason)) {
-    return "gradient";
-  }
-  if (/opacity|transparent|alpha/.test(reason)) {
-    return "transparency";
-  }
-  return "unknown";
-}
-
 function groupIncompleteByReason(items) {
   const groups = new Map();
   for (const node of items) {
-    const reasonKey = getManualReviewReason(node.reasonText);
+    const reasonKeys = Array.isArray(node.reasonKeys) ? node.reasonKeys : [];
+    const reasonKey = reasonKeys.find((key) =>
+      Object.prototype.hasOwnProperty.call(manualReviewGuidance, key)
+    ) || reasonKeys[0] || "";
+    const guidance = Object.prototype.hasOwnProperty.call(manualReviewGuidance, reasonKey)
+      ? manualReviewGuidance[reasonKey]
+      : {
+        title: reasonKey ? `অজানা কারণ: ${reasonKey}` : manualReviewGuidance.unknown.title,
+        instruction: manualReviewGuidance.unknown.instruction
+      };
+
     if (!groups.has(reasonKey)) {
       groups.set(reasonKey, {
-        ...manualReviewGuidance[reasonKey],
+        ...guidance,
         nodes: []
       });
     }
@@ -331,12 +364,11 @@ async function checkCurrentPage() {
           .flatMap((result) => result.nodes.map((node) => ({
             target: node.target,
             html: node.html,
-            reasonText: [
-              node.failureSummary,
-              ...(node.any || []).map((check) => check.message),
-              ...(node.all || []).map((check) => check.message),
-              ...(node.none || []).map((check) => check.message)
-            ].filter(Boolean).join(" ")
+            reasonKeys: Array.from(new Set([
+              ...(node.any || []).map((check) => check.data && check.data.messageKey),
+              ...(node.all || []).map((check) => check.data && check.data.messageKey),
+              ...(node.none || []).map((check) => check.data && check.data.messageKey)
+            ].filter((key) => typeof key === "string" && key.length > 0)))
           })));
 
         const passes = report.passes.map((pass) => ({
