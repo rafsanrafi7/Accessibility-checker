@@ -16,9 +16,11 @@ The popup is written in Bengali and displays the affected HTML, issue impact, wh
 - Reports image, button, link, form input, select field, and colour contrast violations
 - Reports text colour, background colour, current contrast ratio, and required ratio
 - Shows when axe-core needs manual contrast review
+- Groups incomplete contrast checks by reason with Bengali manual-check instructions
 - Includes a keyboard accessibility checklist with per-page saved answers
 - Shows a severity-weighted automated score and a separate checklist summary
 - Shows a separate manual checklist score and downloads a standalone Bangla HTML report
+- Adds a report summary table with problem type, count, and seriousness
 - Shows the CSS selector and affected HTML for each issue
 - Provides Bengali explanations and fix guidance
 - Runs entirely in the browser and does not send page content to a server

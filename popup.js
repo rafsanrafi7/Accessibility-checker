@@ -84,6 +84,28 @@ const impactWeights = {
   minor: 1,
   unspecified: 1
 };
+const manualReviewGuidance = {
+  backgroundImage: {
+    title: "পটভূমির ছবি",
+    instruction: "ছবির ওপর লেখার প্রতিটি অংশে লেখার ও পটভূমির রং মেপে প্রয়োজনীয় কনট্রাস্ট মিলিয়ে দেখুন।"
+  },
+  overlap: {
+    title: "অন্য উপাদানের আড়ালে থাকা লেখা",
+    instruction: "লেখার ওপর থাকা উপাদানসহ দৃশ্যমান অবস্থায় কনট্রাস্ট মাপুন। লেখাটি ঢাকা পড়লে বিন্যাসও ঠিক করুন।"
+  },
+  gradient: {
+    title: "গ্রেডিয়েন্ট পটভূমি",
+    instruction: "গ্রেডিয়েন্টের সবচেয়ে কম কনট্রাস্ট থাকা অংশে লেখার রং মেপে প্রয়োজনীয় অনুপাত মিলিয়ে দেখুন।"
+  },
+  transparency: {
+    title: "স্বচ্ছ বা মিশ্রিত রং",
+    instruction: "পেছনের দৃশ্যসহ লেখার প্রকৃত রং যাচাই করে কনট্রাস্ট মাপুন।"
+  },
+  unknown: {
+    title: "কারণ নির্ধারণ করা যায়নি",
+    instruction: "পাতায় উপাদানটি দেখে লেখার ও পটভূমির রং কনট্রাস্ট মাপার টুলে পরীক্ষা করুন।"
+  }
+};
 
 function toBanglaDigits(value) {
   return String(value).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
@@ -99,6 +121,38 @@ function formatContrastRatio(value) {
     .replace(/(?:\s*:\s*[1১])+\s*$/, "")
     .trim();
   return `${toBanglaDigits(ratio)}:১`;
+}
+
+function getManualReviewReason(reasonText) {
+  const reason = String(reasonText || "").toLowerCase();
+  if (/background[\s-]*image|image[^.]*background/.test(reason)) {
+    return "backgroundImage";
+  }
+  if (/overlap|obscur|covered by another/.test(reason)) {
+    return "overlap";
+  }
+  if (/gradient/.test(reason)) {
+    return "gradient";
+  }
+  if (/opacity|transparent|alpha/.test(reason)) {
+    return "transparency";
+  }
+  return "unknown";
+}
+
+function groupIncompleteByReason(items) {
+  const groups = new Map();
+  for (const node of items) {
+    const reasonKey = getManualReviewReason(node.reasonText);
+    if (!groups.has(reasonKey)) {
+      groups.set(reasonKey, {
+        ...manualReviewGuidance[reasonKey],
+        nodes: []
+      });
+    }
+    groups.get(reasonKey).nodes.push(node);
+  }
+  return Array.from(groups.values());
 }
 
 checkButton.addEventListener("click", checkCurrentPage);
@@ -277,7 +331,12 @@ async function checkCurrentPage() {
           .flatMap((result) => result.nodes.map((node) => ({
             target: node.target,
             html: node.html,
-            message: node.failureSummary || "axe-core এই রঙের কনট্রাস্ট নিশ্চিত করতে পারেনি।"
+            reasonText: [
+              node.failureSummary,
+              ...(node.any || []).map((check) => check.message),
+              ...(node.all || []).map((check) => check.message),
+              ...(node.none || []).map((check) => check.message)
+            ].filter(Boolean).join(" ")
           })));
 
         const passes = report.passes.map((pass) => ({
@@ -456,31 +515,33 @@ function displayResults(result) {
     card.className = "violation";
 
     const heading = document.createElement("h2");
-    heading.textContent = `color-contrast পরীক্ষা হাতে করতে হবে (${toBanglaDigits(incomplete.length)}টি)`;
+    heading.textContent = `কনট্রাস্ট হাতে পরীক্ষা করুন (${toBanglaDigits(incomplete.length)}টি)`;
     card.appendChild(heading);
 
-    const manualDetails = document.createElement("dl");
-    addDetail(
-      manualDetails,
-      "কেন হাতে পরীক্ষা করবেন",
-      "axe-core পটভূমির ছবি, গ্রেডিয়েন্ট বা অন্যান্য কারণে কনট্রাস্ট নিশ্চিত করতে পারেনি। এই উপাদানগুলো নিজে পরীক্ষা করুন।"
-    );
-    card.appendChild(manualDetails);
+    for (const group of groupIncompleteByReason(incomplete)) {
+      const groupSection = document.createElement("section");
+      const groupHeading = document.createElement("h3");
+      groupHeading.textContent = `${group.title} (${toBanglaDigits(group.nodes.length)}টি)`;
+      const instruction = document.createElement("p");
+      instruction.textContent = group.instruction;
+      const list = document.createElement("ul");
 
-    const list = document.createElement("ul");
-    for (const node of incomplete) {
-      const item = document.createElement("li");
-      const selector = document.createElement("p");
-      selector.className = "target";
-      selector.textContent = `উপাদানের ঠিকানা: ${node.target.join(", ")}`;
+      for (const node of group.nodes) {
+        const item = document.createElement("li");
+        const selector = document.createElement("p");
+        selector.className = "target";
+        selector.textContent = `উপাদানের ঠিকানা: ${node.target.join(", ")}`;
 
-      const html = document.createElement("pre");
-      html.className = "affected-html";
-      html.textContent = node.html || "HTML দেখানো যায়নি।";
-      item.append(selector, html);
-      list.appendChild(item);
+        const html = document.createElement("pre");
+        html.className = "affected-html";
+        html.textContent = node.html || "HTML দেখানো যায়নি।";
+        item.append(selector, html);
+        list.appendChild(item);
+      }
+
+      groupSection.append(groupHeading, instruction, list);
+      card.appendChild(groupSection);
     }
-    card.appendChild(list);
     resultsContainer.appendChild(card);
   }
 }
@@ -569,6 +630,7 @@ function buildReportHtml(scan, answers) {
   const failedQuestions = checklistQuestionNames.filter((name) => answers[name] === "fail");
   const unansweredQuestions = checklistQuestionNames.filter((name) => !answers[name]);
   const dateText = new Date(scan.scannedAt).toLocaleString("bn-BD");
+  const issueSummaryHtml = buildIssueSummaryTable(scan.violations);
   const issueHtml = scan.violations.map((violation) => {
     const guidance = ruleGuidance[violation.id] || {
       title: `অজানা সমস্যা (${violation.id})`,
@@ -605,16 +667,7 @@ function buildReportHtml(scan, answers) {
     </article>`;
   }).join("");
 
-  const manualReviewHtml = scan.incomplete.length > 0
-    ? `<ol>${scan.incomplete.map((node) => {
-      const target = Array.isArray(node.target) ? node.target.join(", ") : String(node.target || "");
-      return `<li>
-        <p><strong>উপাদানের ঠিকানা:</strong> ${escapeHtml(target)}</p>
-        <p>${escapeHtml(node.message || "axe-core নিশ্চিত করতে পারেনি; হাতে পরীক্ষা করুন।")}</p>
-        <pre>${escapeHtml(node.html || "HTML দেখানো যায়নি।")}</pre>
-      </li>`;
-    }).join("")}</ol>`
-    : "<p>হাতে পর্যালোচনার জন্য কোনো অসম্পূর্ণ ফল নেই।</p>";
+  const manualReviewHtml = buildManualReviewHtml(scan.incomplete);
 
   const failedList = reportQuestionList(failedQuestions, "ফেল করা প্রশ্ন নেই।");
   const unansweredList = reportQuestionList(unansweredQuestions, "কোনো প্রশ্নের উত্তর বাকি নেই।");
@@ -629,12 +682,18 @@ function buildReportHtml(scan, answers) {
     body { max-width: 900px; margin: 0 auto; padding: 24px; color: #17212b; font: 16px/1.6 sans-serif; }
     article, section { margin: 20px 0; padding: 16px; border: 1px solid #d0d5dd; border-radius: 6px; }
     pre { overflow-wrap: anywhere; white-space: pre-wrap; padding: 12px; background: #f2f4f7; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px; border: 1px solid #d0d5dd; text-align: left; }
     dd { margin: 0 0 10px; }
   </style>
 </head>
 <body>
   <main>
     <h1>অ্যাক্সেসিবিলিটি পরীক্ষা রিপোর্ট</h1>
+    <section>
+      <h2>সমস্যার সংক্ষিপ্তসার</h2>
+      ${issueSummaryHtml}
+    </section>
     <section>
       <h2>পরীক্ষিত পাতা</h2>
       ${reportDetail("পাতার শিরোনাম", scan.pageTitle || "শিরোনাম নেই")}
@@ -685,6 +744,47 @@ function reportQuestionList(questionNames, emptyText) {
     return `<li>${escapeHtml(question)}</li>`;
   }).join("");
   return `<ul>${items}</ul>`;
+}
+
+function buildIssueSummaryTable(violations) {
+  const rows = violations.length > 0
+    ? violations.map((violation) => {
+      const guidance = ruleGuidance[violation.id];
+      const title = guidance ? guidance.title : `অজানা সমস্যা (${violation.id})`;
+      return `<tr>
+        <td>${escapeHtml(title)}</td>
+        <td>${toBanglaDigits(violation.nodes.length)}টি</td>
+        <td>${escapeHtml(impactLabels[violation.impact] || impactLabels.unspecified)}</td>
+      </tr>`;
+    }).join("")
+    : '<tr><td colspan="3">কোনো সমস্যা পাওয়া যায়নি।</td></tr>';
+
+  return `<table>
+    <thead><tr><th scope="col">সমস্যার ধরন</th><th scope="col">সংখ্যা</th><th scope="col">গুরুত্ব</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function buildManualReviewHtml(incomplete) {
+  if (incomplete.length === 0) {
+    return "<p>হাতে পর্যালোচনার জন্য কোনো অসম্পূর্ণ ফল নেই।</p>";
+  }
+
+  return groupIncompleteByReason(incomplete).map((group) => {
+    const items = group.nodes.map((node) => {
+      const target = Array.isArray(node.target) ? node.target.join(", ") : String(node.target || "");
+      return `<li>
+        <p><strong>উপাদানের ঠিকানা:</strong> ${escapeHtml(target)}</p>
+        <pre>${escapeHtml(node.html || "HTML দেখানো যায়নি।")}</pre>
+      </li>`;
+    }).join("");
+
+    return `<section>
+      <h3>${escapeHtml(group.title)} (${toBanglaDigits(group.nodes.length)}টি)</h3>
+      <p>${escapeHtml(group.instruction)}</p>
+      <ul>${items}</ul>
+    </section>`;
+  }).join("");
 }
 
 function escapeHtml(value) {
