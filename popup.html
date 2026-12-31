@@ -10,36 +10,40 @@
 <body>
   <main>
     <h1>বাংলা অ্যাক্সেসিবিলিটি পরীক্ষক</h1>
-    <p>এই পাতায় ছবি, বাটন, লিংক, ফর্ম ফিল্ড ও লেখার রঙের কনট্রাস্ট পরীক্ষা করুন।</p>
+    <p>এই পাতায় ছবি, বাটন, লিংক, ফর্ম ফিল্ড ও লেখার রঙের কনট্রাস্ট পরীক্ষা করুন।</p>
     <button id="check-button" type="button">পাতা পরীক্ষা করুন</button>
     <p id="status" role="status" aria-live="polite" aria-atomic="true">পরীক্ষার জন্য প্রস্তুত।</p>
+    <button id="download-report" type="button" disabled>রিপোর্ট ডাউনলোড করুন</button>
+    <p id="report-status" role="status" aria-live="polite" aria-atomic="true"></p>
     <section id="automated-score-section" aria-labelledby="automated-score-heading">
-      <h2 id="automated-score-heading">স্বয়ংক্রিয় পরীক্ষার স্কোর</h2>
-      <p id="automated-score" role="status" aria-live="polite" aria-atomic="true">স্বয়ংক্রিয় পরীক্ষা চালালে স্কোর দেখা যাবে।</p>
-      <p class="score-warning">স্বয়ংক্রিয় পরীক্ষা সব সমস্যা খুঁজে পায় না। স্কোর বেশি হলেও সাইটটি অ্যাক্সেসিবল—এমন নিশ্চয়তা নেই।</p>
-      <p>হিসাব: অতি গুরুতর = ৪, গুরুতর = ৩, মাঝারি = ২, কম = ১ ওজন। স্কোর = ১০০ × (পাস উপাদানের মোট ওজন ÷ (পাস ও ব্যর্থ উপাদানের মোট ওজন)); ওজন জানা না থাকলে ১ ধরা হয়। স্কোর এক দশমিক পর্যন্ত দেখানো হয়। placeholder-নির্ভর সতর্কতা ব্যর্থ হিসেবে ধরা হয়।</p>
-      <p id="manual-review-count" role="status" aria-live="polite" aria-atomic="true">হাতে পর্যালোচনার সংখ্যা স্বয়ংক্রিয় পরীক্ষা চালালে দেখা যাবে।</p>
+      <h2 id="automated-score-heading">স্বয়ংক্রিয় স্কোর</h2>
+      <p id="automated-score" role="status" aria-live="polite" aria-atomic="true">স্বয়ংক্রিয় পরীক্ষা চালালে স্কোর দেখা যাবে।</p>
+      <p class="score-warning">স্বয়ংক্রিয় পরীক্ষা সব সমস্যা খুঁজে পায় না। স্কোর বেশি হলেও সাইটটি অ্যাক্সেসিবল—এমন নিশ্চয়তা নেই।</p>
+      <p>হিসাব: অতি গুরুতর = ৪, গুরুতর = ৩, মাঝারি = ২, কম = ১ ওজন। স্কোর = ১০০ × (পাস উপাদানের মোট ওজন ÷ (পাস ও ব্যর্থ উপাদানের মোট ওজন)); ওজন জানা না থাকলে ১ ধরা হয়। স্কোর এক দশমিক পর্যন্ত দেখানো হয়। placeholder-নির্ভর সতর্কতা ব্যর্থ হিসেবে ধরা হয়।</p>
+      <p id="manual-review-count" role="status" aria-live="polite" aria-atomic="true">হাতে পর্যালোচনার সংখ্যা স্বয়ংক্রিয় পরীক্ষা চালালে দেখা যাবে।</p>
     </section>
     <section id="results" aria-label="পরীক্ষার ফলাফল"></section>
 
     <section id="keyboard-checklist" aria-labelledby="checklist-heading">
-      <h2 id="checklist-heading">কীবোর্ড দিয়ে হাতে পরীক্ষা</h2>
-      <p>বর্তমান পাতায় Tab, Shift+Tab, Enter, Space ও Esc ব্যবহার করে পরীক্ষা করুন। প্রতিটি প্রশ্নে একটি উত্তর বাছুন।</p>
+      <h2 id="checklist-heading">কীবোর্ড দিয়ে হাতে পরীক্ষা</h2>
+      <p>বর্তমান পাতায় Tab, Shift+Tab, Enter, Space ও Esc ব্যবহার করে পরীক্ষা করুন। প্রতিটি প্রশ্নে একটি উত্তর বাছুন।</p>
+      <p>উত্তরগুলো এই পাতার জন্য স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়, পাতা রিফ্রেশ করলেও থাকবে। <strong>উত্তর মুছুন</strong> চাপলে সংরক্ষিত উত্তর মুছে যায়।</p>
+      <p>হাতে পরীক্ষার স্কোর = ১০০ × পাস ÷ (পাস + ফেল)। প্রযোজ্য নয় এবং উত্তর না দেওয়া প্রশ্ন স্কোরে ধরা হয় না।</p>
       <form id="checklist-form">
         <fieldset id="checklist-controls" disabled>
           <legend>প্রতিটি প্রশ্নের উত্তর</legend>
 
           <fieldset>
-            <legend>১. Tab চাপলে সব লিংক, বাটন ও ফর্ম ফিল্ডে পৌঁছানো যায়?</legend>
-            <p id="test-tab-help">Tab বারবার চাপুন। প্রতিটি লিংক, বাটন ও ফর্ম ফিল্ডে পৌঁছায় কি না দেখুন।</p>
+            <legend>১. Tab চাপলে সব লিংক, বাটন ও ফর্ম ফিল্ডে পৌঁছানো যায়?</legend>
+            <p id="test-tab-help">Tab বারবার চাপুন। প্রতিটি লিংক, বাটন ও ফর্ম ফিল্ডে পৌঁছাতে পারেন কি না দেখুন।</p>
             <label><input type="radio" name="tab-reach" value="pass" aria-describedby="test-tab-help"> পাস</label>
             <label><input type="radio" name="tab-reach" value="fail" aria-describedby="test-tab-help"> ফেল</label>
             <label><input type="radio" name="tab-reach" value="na" aria-describedby="test-tab-help"> প্রযোজ্য নয়</label>
           </fieldset>
 
           <fieldset>
-            <legend>২. যে উপাদানে ফোকাস আছে, সেটি কি স্পষ্ট দেখা যায়?</legend>
-            <p id="test-focus-help">Tab চাপার সময় প্রতিটি উপাদানের চারপাশে বা চেহারায় স্পষ্ট ফোকাস চিহ্ন আছে কি না দেখুন।</p>
+            <legend>২. ফোকাস থাকা উপাদানটি কি স্পষ্ট দেখা যায়?</legend>
+            <p id="test-focus-help">Tab চাপার সময় প্রতিটি উপাদানের চারপাশে বা চেহারায় স্পষ্ট ফোকাস চিহ্ন আছে কি না দেখুন।</p>
             <label><input type="radio" name="focus-visible" value="pass" aria-describedby="test-focus-help"> পাস</label>
             <label><input type="radio" name="focus-visible" value="fail" aria-describedby="test-focus-help"> ফেল</label>
             <label><input type="radio" name="focus-visible" value="na" aria-describedby="test-focus-help"> প্রযোজ্য নয়</label>
@@ -47,7 +51,7 @@
 
           <fieldset>
             <legend>৩. Tab-এর ক্রম কি স্বাভাবিক ও বোঝার মতো?</legend>
-            <p id="test-order-help">Tab চাপতে চাপতে দেখুন, ফোকাস কি পৃষ্ঠার বিষয়বস্তু অনুযায়ী একটির পর একটি যায়?</p>
+            <p id="test-order-help">Tab চাপতে চাপতে দেখুন, ফোকাস কি পৃষ্ঠার বিষয়বস্তু অনুযায়ী একটির পর একটি যায়?</p>
             <label><input type="radio" name="tab-order" value="pass" aria-describedby="test-order-help"> পাস</label>
             <label><input type="radio" name="tab-order" value="fail" aria-describedby="test-order-help"> ফেল</label>
             <label><input type="radio" name="tab-order" value="na" aria-describedby="test-order-help"> প্রযোজ্য নয়</label>
@@ -55,22 +59,22 @@
 
           <fieldset>
             <legend>৪. Enter বা Space চাপলে বাটন কাজ করে?</legend>
-            <p id="test-button-help">Tab দিয়ে বাটনে যান। Enter এবং Space চাপুন, বাটনের কাজ হয় কি না দেখুন।</p>
+            <p id="test-button-help">Tab দিয়ে বাটনে যান। Enter এবং Space চাপুন। বাটন কাজ করে কি না দেখুন।</p>
             <label><input type="radio" name="button-keys" value="pass" aria-describedby="test-button-help"> পাস</label>
             <label><input type="radio" name="button-keys" value="fail" aria-describedby="test-button-help"> ফেল</label>
             <label><input type="radio" name="button-keys" value="na" aria-describedby="test-button-help"> প্রযোজ্য নয়</label>
           </fieldset>
 
           <fieldset>
-            <legend>৫. Esc চাপলে মেনু বা ডায়ালগ বন্ধ হয়?</legend>
-            <p id="test-escape-help">কোনো মেনু বা ডায়ালগ খুলুন, তারপর Esc চাপুন। সেটি বন্ধ হয় কি না দেখুন।</p>
+            <legend>৫. Esc চাপলে মেনু বা ডায়ালগ বন্ধ হয়?</legend>
+            <p id="test-escape-help">কোনো মেনু বা ডায়ালগ খুলুন, তারপর Esc চাপুন। সেটি বন্ধ হয় কি না দেখুন।</p>
             <label><input type="radio" name="escape-close" value="pass" aria-describedby="test-escape-help"> পাস</label>
             <label><input type="radio" name="escape-close" value="fail" aria-describedby="test-escape-help"> ফেল</label>
             <label><input type="radio" name="escape-close" value="na" aria-describedby="test-escape-help"> প্রযোজ্য নয়</label>
           </fieldset>
 
           <fieldset>
-            <legend>৬. ফোকাস কি কোনো জায়গায় আটকে যায় না?</legend>
+            <legend>৬. ফোকাস কি কোথাও আটকে যায় না?</legend>
             <p id="test-trap-help">Tab ও Shift+Tab চাপুন। কোনো অংশে ঢোকার পর সেখান থেকে বের হতে না পারলে ফেল বাছুন।</p>
             <label><input type="radio" name="focus-trap" value="pass" aria-describedby="test-trap-help"> পাস</label>
             <label><input type="radio" name="focus-trap" value="fail" aria-describedby="test-trap-help"> ফেল</label>
