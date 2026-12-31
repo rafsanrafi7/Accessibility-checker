@@ -16,6 +16,8 @@ The popup is written in Bengali and displays the affected HTML, issue impact, wh
 - Reports image, button, link, form input, select field, and colour contrast violations
 - Reports text colour, background colour, current contrast ratio, and required ratio
 - Shows when axe-core needs manual contrast review
+- Includes a keyboard accessibility checklist with per-page saved answers
+- Shows a severity-weighted automated score and a separate checklist summary
 - Shows the CSS selector and affected HTML for each issue
 - Provides Bengali explanations and fix guidance
 - Runs entirely in the browser and does not send page content to a server
@@ -34,6 +36,10 @@ The popup is written in Bengali and displays the affected HTML, issue impact, wh
 2. Click the extension icon.
 3. Select **পাতা পরীক্ষা করুন**.
 4. Review the issue count and the listed HTML examples.
+5. Use the keyboard checklist to test the page manually; answers are saved separately for each page URL. Select **জমা দিন** to view a Bangla summary and any failed questions; changing an answer hides the old summary.
+6. Read the automated score formula and the manual checklist totals separately; the score is only an indicator and does not prove a page is accessible.
+
+The automated score is the weighted share of passing elements: `100 × passed weight / (passed weight + failed weight)`. Weights are critical 4, serious 3, moderate 2, and minor 1; unspecified impact uses weight 1. Placeholder-only warnings count as failures. Incomplete results are excluded and shown separately for manual review. If no elements were checked, no score is shown. The score is only a rough indicator, not an accessibility certification.
 
 ## Test page
 

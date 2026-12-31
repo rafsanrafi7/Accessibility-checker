@@ -47,6 +47,29 @@ button:disabled {
   min-height: 1.5em;
 }
 
+#automated-score-section {
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 4px;
+  background: #f8fafc;
+}
+
+#automated-score-section h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+#automated-score {
+  margin: 4px 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.score-warning {
+  font-weight: 700;
+}
+
 .violation {
   margin-top: 12px;
   padding: 10px;
@@ -111,4 +134,76 @@ button:disabled {
   padding: 8px;
   background: #f2f4f7;
   font: 12px/1.5 Consolas, monospace;
+}
+
+#keyboard-checklist {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid #d0d5dd;
+}
+
+#keyboard-checklist h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+#checklist-controls {
+  margin: 10px 0;
+  padding: 0;
+  border: 0;
+}
+
+#checklist-controls > fieldset {
+  margin: 12px 0;
+  padding: 8px;
+  border: 1px solid #d0d5dd;
+  border-radius: 4px;
+}
+
+#checklist-controls > fieldset legend {
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+#checklist-controls > fieldset label {
+  display: inline-flex;
+  align-items: center;
+  margin: 4px 10px 4px 0;
+  gap: 4px;
+}
+
+.checklist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#checklist-controls input:focus-visible,
+#checklist-controls button:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+#checklist-status {
+  min-height: 1.5em;
+}
+
+#manual-results-heading {
+  font-size: 16px;
+}
+
+#checklist-submission-summary {
+  margin: 10px 0;
+  padding: 10px;
+  border-left: 4px solid #075985;
+  background: #f0f9ff;
+}
+
+#checklist-submission-summary h4 {
+  margin: 8px 0 0;
+}
+
+#checklist-submission-summary ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
 }

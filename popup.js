@@ -1,7 +1,20 @@
 const checkButton = document.getElementById("check-button");
 const statusMessage = document.getElementById("status");
 const resultsContainer = document.getElementById("results");
+const automatedScore = document.getElementById("automated-score");
+const manualReviewCount = document.getElementById("manual-review-count");
+const checklistControls = document.getElementById("checklist-controls");
+const checklistForm = document.getElementById("checklist-form");
+const checklistStatus = document.getElementById("checklist-status");
+const manualChecklistSummary = document.getElementById("manual-checklist-summary");
+const checklistSubmissionSummary = document.getElementById("checklist-submission-summary");
+const submitChecklistButton = document.getElementById("submit-checklist");
+const resetChecklistButton = document.getElementById("reset-checklist");
 const checkedRules = ["image-alt", "button-name", "link-name", "label", "select-name", "color-contrast"];
+const checklistStoragePrefix = "keyboard-checklist:";
+const checklistQuestionNames = ["tab-reach", "focus-visible", "tab-order", "button-keys", "escape-close", "focus-trap"];
+let checklistStorageKey = null;
+let checklistAnswers = {};
 const ruleGuidance = {
   "image-alt": {
     title: "ছবির বিকল্প বর্ণনা নেই",
@@ -60,17 +73,141 @@ const impactLabels = {
   critical: "অতি গুরুতর",
   unspecified: "নির্ধারিত হয়নি"
 };
+const impactWeights = {
+  critical: 4,
+  serious: 3,
+  moderate: 2,
+  minor: 1,
+  unspecified: 1
+};
 
 function toBanglaDigits(value) {
   return String(value).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
 }
 
 checkButton.addEventListener("click", checkCurrentPage);
+checklistForm.addEventListener("change", saveChecklistAnswer);
+submitChecklistButton.addEventListener("click", submitChecklist);
+resetChecklistButton.addEventListener("click", resetChecklist);
+updateChecklistSummary();
+initializeChecklist();
+
+async function initializeChecklist() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab || typeof tab.url !== "string" || tab.url.length === 0) {
+      checklistStatus.textContent = "এই পাতার ঠিকানা পাওয়া যায়নি; উত্তর সংরক্ষণ করা যাবে না।";
+      return;
+    }
+
+    checklistStorageKey = checklistStoragePrefix + tab.url;
+    const savedAnswers = localStorage.getItem(checklistStorageKey);
+    if (savedAnswers) {
+      const parsedAnswers = JSON.parse(savedAnswers);
+      if (!parsedAnswers || typeof parsedAnswers !== "object" || Array.isArray(parsedAnswers)) {
+        throw new Error("সংরক্ষিত উত্তর পড়া যায়নি।");
+      }
+      checklistAnswers = parsedAnswers;
+      for (const [name, value] of Object.entries(checklistAnswers)) {
+        if (checklistQuestionNames.includes(name) && ["pass", "fail", "na"].includes(value)) {
+          const radio = Array.from(checklistForm.querySelectorAll('input[type="radio"]'))
+            .find((option) => option.name === name && option.value === value);
+          if (radio) {
+            radio.checked = true;
+          }
+        }
+      }
+    }
+
+    checklistControls.disabled = false;
+    checklistStatus.textContent = "উত্তর এই পাতার জন্য সংরক্ষিত হবে।";
+    updateChecklistSummary();
+  } catch (error) {
+    console.error("কীবোর্ড পরীক্ষার উত্তর লোড করা যায়নি।", error);
+    checklistStatus.textContent = "উত্তর লোড করা যায়নি। পপআপ বন্ধ করে আবার খুলুন।";
+  }
+}
+
+function saveChecklistAnswer(event) {
+  const answer = event.target;
+  if (!(answer instanceof HTMLInputElement) || answer.type !== "radio" || !checklistStorageKey) {
+    return;
+  }
+
+  clearChecklistSubmissionSummary();
+  checklistAnswers[answer.name] = answer.value;
+  updateChecklistSummary();
+  try {
+    localStorage.setItem(checklistStorageKey, JSON.stringify(checklistAnswers));
+    checklistStatus.textContent = "উত্তর এই পাতার জন্য সংরক্ষণ করা হয়েছে।";
+  } catch (error) {
+    console.error("কীবোর্ড পরীক্ষার উত্তর সংরক্ষণ করা যায়নি।", error);
+    checklistStatus.textContent = "উত্তর সংরক্ষণ করা যায়নি। ব্রাউজারের স্টোরেজ পরীক্ষা করুন।";
+  }
+}
+
+function submitChecklist() {
+  const counts = getChecklistCounts();
+  checklistSubmissionSummary.replaceChildren();
+
+  const summary = document.createElement("p");
+  summary.textContent =
+    `পাস: ${toBanglaDigits(counts.pass)}টি, ফেল: ${toBanglaDigits(counts.fail)}টি, ` +
+    `প্রযোজ্য নয়: ${toBanglaDigits(counts.notApplicable)}টি; ` +
+    `এখনও উত্তর বাকি: ${toBanglaDigits(counts.unanswered)}টি।`;
+  checklistSubmissionSummary.appendChild(summary);
+
+  const failedQuestions = checklistQuestionNames.filter((name) => checklistAnswers[name] === "fail");
+  if (failedQuestions.length > 0) {
+    const heading = document.createElement("h4");
+    heading.textContent = "ফেল করা প্রশ্ন";
+    const list = document.createElement("ul");
+    for (const name of failedQuestions) {
+      const radio = checklistForm.querySelector(`input[type="radio"][name="${name}"]`);
+      const question = radio.closest("fieldset").querySelector("legend");
+      const item = document.createElement("li");
+      item.textContent = question.textContent;
+      list.appendChild(item);
+    }
+    checklistSubmissionSummary.append(heading, list);
+  } else {
+    const noFailures = document.createElement("p");
+    noFailures.textContent = "ফেল করা প্রশ্ন নেই।";
+    checklistSubmissionSummary.appendChild(noFailures);
+  }
+
+  checklistSubmissionSummary.hidden = false;
+}
+
+function clearChecklistSubmissionSummary() {
+  checklistSubmissionSummary.hidden = true;
+  checklistSubmissionSummary.replaceChildren();
+}
+
+function resetChecklist() {
+  if (!checklistStorageKey) {
+    return;
+  }
+
+  try {
+    localStorage.removeItem(checklistStorageKey);
+    checklistAnswers = {};
+    checklistForm.reset();
+    clearChecklistSubmissionSummary();
+    updateChecklistSummary();
+    checklistStatus.textContent = "এই পাতার সব উত্তর মুছে ফেলা হয়েছে।";
+  } catch (error) {
+    console.error("কীবোর্ড পরীক্ষার উত্তর মুছে ফেলা যায়নি।", error);
+    checklistStatus.textContent = "উত্তর মুছে ফেলা যায়নি। ব্রাউজারের স্টোরেজ পরীক্ষা করুন।";
+  }
+}
 
 async function checkCurrentPage() {
   checkButton.disabled = true;
   statusMessage.textContent = "বর্তমান পাতা পরীক্ষা করা হচ্ছে...";
   resultsContainer.replaceChildren();
+  automatedScore.textContent = "স্কোর গণনা করা হচ্ছে...";
+  manualReviewCount.textContent = "হাতে পর্যালোচনার সংখ্যা গণনা করা হচ্ছে...";
 
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -115,6 +252,11 @@ async function checkCurrentPage() {
             message: node.failureSummary || "axe-core এই রঙের কনট্রাস্ট নিশ্চিত করতে পারেনি।"
           })));
 
+        const passes = report.passes.map((pass) => ({
+          impact: pass.impact || "unspecified",
+          count: pass.nodes.length
+        }));
+
         const placeholderNodes = Array.from(document.querySelectorAll("input[placeholder], textarea[placeholder]"))
           .filter((field) => {
             if (field.matches("input") && ["hidden", "button", "submit", "reset", "image"].includes(field.type)) {
@@ -144,12 +286,15 @@ async function checkCurrentPage() {
           });
         }
 
-        return { violations, incomplete };
+        return { violations, passes, incomplete };
       },
       args: [checkedRules]
     });
 
-    if (!execution || !execution.result || !Array.isArray(execution.result.violations)) {
+    if (!execution || !execution.result ||
+      !Array.isArray(execution.result.violations) ||
+      !Array.isArray(execution.result.passes) ||
+      !Array.isArray(execution.result.incomplete)) {
       throw new Error("পাতা থেকে পরীক্ষার ফলাফল পাওয়া যায়নি।");
     }
 
@@ -157,6 +302,8 @@ async function checkCurrentPage() {
   } catch (error) {
     console.error("পাতা পরীক্ষা করা যায়নি।", error);
     statusMessage.textContent = "পাতা পরীক্ষা করা যায়নি। এই পাতায় এক্সটেনশন চালানোর অনুমতি আছে কি না দেখুন।";
+    automatedScore.textContent = "স্কোর গণনা করা যায়নি।";
+    manualReviewCount.textContent = "হাতে পর্যালোচনার সংখ্যা পাওয়া যায়নি।";
   } finally {
     checkButton.disabled = false;
   }
@@ -164,7 +311,32 @@ async function checkCurrentPage() {
 
 function displayResults(result) {
   const violations = result.violations || [];
+  const passes = result.passes || [];
   const incomplete = result.incomplete || [];
+  const passedWeight = passes.reduce((total, pass) => {
+    const weight = impactWeights[pass.impact] || impactWeights.unspecified;
+    return total + weight * pass.count;
+  }, 0);
+  const failedWeight = violations.reduce((total, violation) => {
+    const weight = impactWeights[violation.impact] || impactWeights.unspecified;
+    return total + weight * violation.nodes.length;
+  }, 0);
+  const checkedWeight = passedWeight + failedWeight;
+
+  if (checkedWeight === 0) {
+    automatedScore.textContent = "স্কোর নেই—কোনো উপাদান পরীক্ষা করা হয়নি।";
+  } else {
+    const score = (100 * passedWeight) / checkedWeight;
+    automatedScore.textContent = `স্কোর: ${toBanglaDigits(score.toFixed(1))}/১০০`;
+  }
+
+  manualReviewCount.textContent =
+    `হাতে পর্যালোচনা প্রয়োজন: ${toBanglaDigits(incomplete.length)}টি। এই ফল স্কোরে ধরা হয়নি।`;
+
+  if (checkedWeight === 0 && incomplete.length === 0) {
+    statusMessage.textContent = "কোনো উপাদান পরীক্ষা করা হয়নি।";
+    return;
+  }
 
   if (violations.length === 0 && incomplete.length === 0) {
     statusMessage.textContent = "এই পরীক্ষাগুলোতে কোনো সমস্যা পাওয়া যায়নি।";
@@ -282,6 +454,31 @@ function displayResults(result) {
     card.appendChild(list);
     resultsContainer.appendChild(card);
   }
+}
+
+function updateChecklistSummary() {
+  const counts = getChecklistCounts();
+
+  manualChecklistSummary.textContent =
+    `পাস: ${toBanglaDigits(counts.pass)}টি, ফেল: ${toBanglaDigits(counts.fail)}টি, ` +
+    `প্রযোজ্য নয়: ${toBanglaDigits(counts.notApplicable)}টি; ` +
+    `এখনও উত্তর বাকি: ${toBanglaDigits(counts.unanswered)}টি।`;
+}
+
+function getChecklistCounts() {
+  const countAnswers = (value) => checklistQuestionNames
+    .filter((name) => checklistAnswers[name] === value)
+    .length;
+  const pass = countAnswers("pass");
+  const fail = countAnswers("fail");
+  const notApplicable = countAnswers("na");
+
+  return {
+    pass,
+    fail,
+    notApplicable,
+    unanswered: checklistQuestionNames.length - pass - fail - notApplicable
+  };
 }
 
 function addDetail(list, label, text) {
