@@ -1,18 +1,21 @@
 # Bangla Accessibility Checker
 
-Bangla Accessibility Checker is a Chrome extension that checks the active web page for five common accessibility issues:
+Bangla Accessibility Checker is a Chrome extension that checks the active web page for common accessibility issues:
 
 - Images without alternative text
 - Buttons without accessible names
 - Links without accessible names
 - Form inputs and select fields without accessible names
+- Low text-background colour contrast
 
 The popup is written in Bengali and displays the affected HTML, issue impact, why the issue matters, and a basic fix example.
 
 ## Features
 
 - Uses [axe-core](https://github.com/dequelabs/axe-core) to run accessibility checks
-- Reports image, button, link, form input, and select field name violations
+- Reports image, button, link, form input, select field, and colour contrast violations
+- Reports text colour, background colour, current contrast ratio, and required ratio
+- Shows when axe-core needs manual contrast review
 - Shows the CSS selector and affected HTML for each issue
 - Provides Bengali explanations and fix guidance
 - Runs entirely in the browser and does not send page content to a server
@@ -42,6 +45,7 @@ Open `test.html` in Chrome and run the checker to see a sample result. The page 
 - An unlabeled text input
 - A text input that relies only on a placeholder
 - An unlabeled select field
+- Low-contrast text
 
 The checker also separately warns when an input or textarea relies only on `placeholder` text and has no visible or ARIA form label.
 

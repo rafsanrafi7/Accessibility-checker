@@ -1,7 +1,7 @@
 const checkButton = document.getElementById("check-button");
 const statusMessage = document.getElementById("status");
 const resultsContainer = document.getElementById("results");
-const checkedRules = ["image-alt", "button-name", "link-name", "label", "select-name"];
+const checkedRules = ["image-alt", "button-name", "link-name", "label", "select-name", "color-contrast"];
 const ruleGuidance = {
   "image-alt": {
     title: "ছবির বিকল্প বর্ণনা নেই",
@@ -44,6 +44,13 @@ const ruleGuidance = {
     affects: "টাইপ করা শুরু করলে placeholder মুছে যেতে পারে। স্ক্রিন রিডার ব্যবহারকারীরাও ফিল্ডটি কী জন্য তা সবসময় বুঝতে পারে না।",
     fix: "শুধু placeholder-এর বদলে দৃশ্যমান label দিন; placeholder ব্যবহার করতে চাইলে এটিকে অতিরিক্ত সহায়তা হিসেবে রাখুন।",
     example: '<label for="name">নাম</label>\n<input id="name" type="text" placeholder="যেমন: রফিক">'
+  },
+  "color-contrast": {
+    title: "লেখার রঙের কনট্রাস্ট পর্যাপ্ত নয়",
+    problem: "লেখা ও পটভূমির মধ্যে পার্থক্য প্রয়োজনীয় কনট্রাস্ট অনুপাত পৌঁছায়নি।",
+    affects: "কম দৃষ্টিশক্তি, বর্ণান্ধতা বা কন্ট্রাস্ট সংবেদনশীল মানুষ লেখাটি পড়ে নাও থাকতে পারেন।",
+    fix: "লেখা বা পটভূমির রঙ এমনভাবে পরিবর্তন করুন যাতে বর্তমান অনুপাত প্রয়োজনীয় অনুপাতের সমান বা বেশি হয়।",
+    example: "পটভূমি সাদা ও লেখা #555555 হলে স্বাভাবিক লেখার কনট্রাস্ট সাধারণত ৪.৫:১-এর বেশি।"
   }
 };
 const impactLabels = {
@@ -88,9 +95,25 @@ async function checkCurrentPage() {
           impact: violation.impact || "unspecified",
           nodes: violation.nodes.map((node) => ({
             target: node.target,
-            html: node.html
+            html: node.html,
+            contrast: node.any
+              .map((check) => check.data)
+              .find((data) => data && (
+                data.fgColor ||
+                data.bgColor ||
+                data.contrastRatio ||
+                data.expectedContrastRatio
+              )) || null
           }))
         }));
+
+        const incomplete = report.incomplete
+          .filter((result) => result.id === "color-contrast")
+          .flatMap((result) => result.nodes.map((node) => ({
+            target: node.target,
+            html: node.html,
+            message: node.failureSummary || "axe-core এই রঙের কনট্রাস্ট নিশ্চিত করতে পারেনি।"
+          })));
 
         const placeholderNodes = Array.from(document.querySelectorAll("input[placeholder], textarea[placeholder]"))
           .filter((field) => {
@@ -121,12 +144,12 @@ async function checkCurrentPage() {
           });
         }
 
-        return violations;
+        return { violations, incomplete };
       },
       args: [checkedRules]
     });
 
-    if (!execution || !Array.isArray(execution.result)) {
+    if (!execution || !execution.result || !Array.isArray(execution.result.violations)) {
       throw new Error("পাতা থেকে পরীক্ষার ফলাফল পাওয়া যায়নি।");
     }
 
@@ -139,14 +162,22 @@ async function checkCurrentPage() {
   }
 }
 
-function displayResults(violations) {
-  if (violations.length === 0) {
+function displayResults(result) {
+  const violations = result.violations || [];
+  const incomplete = result.incomplete || [];
+
+  if (violations.length === 0 && incomplete.length === 0) {
     statusMessage.textContent = "এই পরীক্ষাগুলোতে কোনো সমস্যা পাওয়া যায়নি।";
     return;
   }
 
   const issueCount = violations.reduce((total, violation) => total + violation.nodes.length, 0);
-  statusMessage.textContent = `${toBanglaDigits(issueCount)}টি সমস্যা পাওয়া গেছে।`;
+  const manualCount = incomplete.length;
+  if (manualCount > 0) {
+    statusMessage.textContent = `${toBanglaDigits(issueCount)}টি সমস্যা এবং ${toBanglaDigits(manualCount)}টি হাতে পরীক্ষা করার বিষয় পাওয়া গেছে।`;
+  } else {
+    statusMessage.textContent = `${toBanglaDigits(issueCount)}টি সমস্যা পাওয়া গেছে।`;
+  }
 
   for (const violation of violations) {
     const guidance = ruleGuidance[violation.id];
@@ -190,10 +221,64 @@ function displayResults(violations) {
       html.className = "affected-html";
       html.textContent = node.html || "HTML দেখানো যায়নি।";
 
-      item.append(selector, html);
+      if (violation.id === "color-contrast" && node.contrast) {
+        const contrastDetails = document.createElement("dl");
+        addDetail(contrastDetails, "লেখার রঙ", node.contrast.fgColor || "নির্ধারণ করা যায়নি");
+        addDetail(contrastDetails, "পটভূমির রঙ", node.contrast.bgColor || "নির্ধারণ করা যায়নি");
+        addDetail(
+          contrastDetails,
+          "বর্তমান কনট্রাস্ট অনুপাত",
+          node.contrast.contrastRatio
+            ? `${toBanglaDigits(node.contrast.contrastRatio)}:১`
+            : "নির্ধারণ করা যায়নি"
+        );
+        addDetail(
+          contrastDetails,
+          "প্রয়োজনীয় অনুপাত",
+          node.contrast.expectedContrastRatio
+            ? `${toBanglaDigits(node.contrast.expectedContrastRatio)}:১`
+            : "নির্ধারণ করা যায়নি"
+        );
+        item.append(selector, contrastDetails, html);
+      } else {
+        item.append(selector, html);
+      }
       list.appendChild(item);
     }
 
+    card.appendChild(list);
+    resultsContainer.appendChild(card);
+  }
+
+  if (incomplete.length > 0) {
+    const card = document.createElement("article");
+    card.className = "violation";
+
+    const heading = document.createElement("h2");
+    heading.textContent = `color-contrast পরীক্ষা হাতে করতে হবে (${toBanglaDigits(incomplete.length)}টি)`;
+    card.appendChild(heading);
+
+    const manualDetails = document.createElement("dl");
+    addDetail(
+      manualDetails,
+      "কেন হাতে পরীক্ষা করবেন",
+      "axe-core পটভূমির ছবি, গ্রেডিয়েন্ট বা অন্যান্য কারণের জন্য কনট্রাস্ট নিশ্চিত করতে পারেনি। এই উপাদানগুলোটি নিজে পরীক্ষা করুন।"
+    );
+    card.appendChild(manualDetails);
+
+    const list = document.createElement("ul");
+    for (const node of incomplete) {
+      const item = document.createElement("li");
+      const selector = document.createElement("p");
+      selector.className = "target";
+      selector.textContent = `উপাদানের ঠিকানা: ${node.target.join(", ")}`;
+
+      const html = document.createElement("pre");
+      html.className = "affected-html";
+      html.textContent = node.html || "HTML দেখানো যায়নি।";
+      item.append(selector, html);
+      list.appendChild(item);
+    }
     card.appendChild(list);
     resultsContainer.appendChild(card);
   }
