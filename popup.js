@@ -372,6 +372,7 @@ async function checkCurrentPage() {
           })));
 
         const passes = report.passes.map((pass) => ({
+          id: pass.id,
           impact: pass.impact || "unspecified",
           count: pass.nodes.length
         }));
@@ -579,9 +580,16 @@ function displayResults(result) {
 }
 
 function calculateAutomatedScore(result) {
+  const placeholderCount = (result.violations || [])
+    .filter((violation) => violation.id === "placeholder-name")
+    .reduce((total, violation) => total + violation.nodes.length, 0);
+
   const passedWeight = (result.passes || []).reduce((total, pass) => {
     const weight = impactWeights[pass.impact] || impactWeights.unspecified;
-    return total + weight * pass.count;
+    const passedCount = pass.id === "label"
+      ? Math.max(0, pass.count - placeholderCount)
+      : pass.count;
+    return total + weight * passedCount;
   }, 0);
   const failedWeight = (result.violations || []).reduce((total, violation) => {
     const weight = impactWeights[violation.impact] || impactWeights.unspecified;
